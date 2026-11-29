@@ -18,6 +18,8 @@ import pytest
 
 from cg import db, paths, pipeline, settings
 
+pytestmark = pytest.mark.usefixtures("tmp_root")
+
 
 # --------------------------------------------------------------------------- #
 # creator_priority                                                             #
@@ -44,7 +46,7 @@ def test_missing_view_data_does_not_crash_and_does_not_invent_audience():
         pipeline.creator_priority("mrbeast", {"view_count": None}))
 
 
-def test_talk_creators_beat_gameplay_creators_at_equal_fame(tmp_root):
+def test_talk_creators_beat_gameplay_creators_at_equal_fame():
     """Clip-friendliness is the third input: talking beats pure gameplay."""
     # Same tier, same views, different configured categories.
     slug_talk, slug_game = "talky_creator", "gamey_creator"
