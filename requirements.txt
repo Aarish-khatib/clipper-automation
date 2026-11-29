@@ -1,0 +1,26 @@
+# clippergod — Python dependencies (all free, no API keys, no paid services).
+# Install into the project venv:
+#   python -m venv .venv
+#   .venv\Scripts\python.exe -m pip install -r requirements.txt
+#
+# FFmpeg + ffprobe must also be on PATH (full build, libx264 + libass + libfreetype).
+#   winget install Gyan.FFmpeg
+
+# source discovery + download (no YouTube API, no key)
+yt-dlp==2026.10.21
+
+# local speech-to-text on CPU (int8). Downloads the model once into projects/clipper/models
+faster-whisper==1.2.1
+ctranslate2==4.8.3
+av==19.0.2
+
+# numerics + thumbnails
+numpy==2.5.4
+pillow==13.0.0
+
+# config + HTTP (used by yt-dlp helpers and health checks)
+PyYAML==6.0.3
+requests==2.34.2
+
+# tests
+pytest==9.1.1

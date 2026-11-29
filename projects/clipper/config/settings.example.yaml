@@ -1,0 +1,12 @@
+# Safe public starter settings. Keep this mode until every processed source has
+# a public permission record. The owner-attested mode is a recorded claim, not
+# an independent verification performed by Clipper.
+daily_target: 10
+timezone: Asia/Kolkata
+rights:
+  mode: evidence_none
+  attested_by: ""
+  attested_on: ""
+  note: ""
+  extra_creators: []
+dry_run: true

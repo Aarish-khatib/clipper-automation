@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clippergod · upload desk</title>
+<style>
+  :root {
+    --bg:#0d0e12; --panel:#15171d; --panel-2:#1b1e26; --line:#262a34;
+    --text:#e8eaf0; --muted:#8b90a0; --accent:#b6ff3b; --accent-dim:#7aa826;
+    --ok:#3ddc84; --warn:#ffb020; --bad:#ff5c5c; --info:#57a6ff; --r:10px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;background:rgba(13,14,18,.94);z-index:5}
+  h1{font-size:16px;margin:0;letter-spacing:.02em} h1 b{color:var(--accent)}
+  .pill{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+  .pill.live{color:var(--ok);border-color:#1f4a32} .pill.paused{color:var(--warn);border-color:#4a3a1a}
+  main{padding:16px 22px 44px;display:grid;gap:16px;grid-template-columns:repeat(12,1fr);max-width:1560px;margin:0 auto}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0}
+  section h2{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);
+    margin:0 0 10px;font-weight:600;display:flex;gap:8px;align-items:center}
+  .span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-7{grid-column:span 7}
+  .span-6{grid-column:span 6}.span-5{grid-column:span 5}.span-4{grid-column:span 4}
+  @media(max-width:1050px){.span-4,.span-5,.span-6,.span-7,.span-8{grid-column:span 12}}
+  .banner{border-left:4px solid var(--warn);background:#1e1a10}
+  .banner b{color:var(--warn)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+  .kpi{background:var(--panel-2);border-radius:8px;padding:10px 12px}
+  .kpi .v{font-size:24px;font-weight:700}.kpi .v small{font-size:13px;color:var(--muted);font-weight:500}
+  .kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+  .kpi.goal .v{color:var(--accent)}
+  .bar{height:8px;border-radius:99px;background:#232733;overflow:hidden}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-dim),var(--accent))}
+  .bar.warn>i{background:linear-gradient(90deg,#7a5a10,var(--warn))}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;
+    letter-spacing:.06em;padding:6px 8px;border-bottom:1px solid var(--line)}
+  td{padding:8px;border-bottom:1px solid #1d2029;vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+  .muted{color:var(--muted)}
+  .badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;background:#232733;
+    color:var(--muted);white-space:nowrap}
+  .badge.ok{background:#12301f;color:var(--ok)}.badge.warn{background:#33280f;color:var(--warn)}
+  .badge.bad{background:#351515;color:var(--bad)}.badge.info{background:#12233a;color:var(--info)}
+  button{font:inherit;font-size:12px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);
+    background:var(--panel-2);color:var(--text);cursor:pointer;white-space:nowrap}
+  button:hover{border-color:#3a4152}
+  button.primary{background:var(--accent);color:#10130a;border-color:transparent;font-weight:600}
+  button:disabled{opacity:.5;cursor:default}
+  .thumb{width:52px;height:92px;border-radius:6px;background:#22262f center/cover;flex:none;
+    border:1px solid var(--line);display:grid;place-items:center;font-size:10px;color:var(--muted);text-align:center}
+  .clip{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #1d2029;align-items:flex-start}
+  .clip:last-child{border-bottom:0}
+  .batch{margin-top:14px;padding-top:4px;border-top:1px solid #1d2029}
+  .batch:first-child{margin-top:0;border-top:0}
+  .batch-head{margin:6px 0 2px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#cfd3dc}
+  .pathline{display:flex;align-items:center;gap:6px;margin-top:5px}
+  .pathline code{background:#11131a;border:1px solid var(--line);border-radius:6px;padding:2px 7px;
+    font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--muted);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:430px;display:inline-block}
+  .table-scroll{min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+  .table-scroll table{width:max-content;min-width:100%}
+  .empty{color:var(--muted);font-size:13px;padding:6px 0}
+  .err{color:#ff9090;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;
+    white-space:pre-wrap;max-width:520px}
+  #toast{position:fixed;right:18px;bottom:18px;background:var(--panel-2);border:1px solid var(--line);
+    border-left:3px solid var(--accent);padding:10px 14px;border-radius:8px;font-size:13px;opacity:0;
+    transform:translateY(8px);transition:.18s;pointer-events:none;max-width:420px;z-index:9}
+  #toast.show{opacity:1;transform:none}
+  .sep{height:1px;background:var(--line);margin:12px 0}
+  @media(max-width:680px){
+    header{padding:10px 14px;gap:9px;flex-wrap:wrap}
+    main{padding:12px 12px 32px;gap:12px}
+    .pathline{flex-wrap:wrap;align-items:flex-start}
+    .pathline code{max-width:100%;min-width:0;flex:1 1 100%}
+    .pathline button{white-space:normal}
+    #toast{left:12px;right:12px;bottom:12px;max-width:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><b>clippergod</b> · upload desk</h1>
+  <span id="state-pill" class="pill">loading…</span>
+  <span id="mode-pill" class="pill"></span>
+  <span class="muted" style="font-size:12px" id="updated"></span>
+</header>
+
+<main>
+  <section class="span-12 banner" id="rights-banner" hidden></section>
+
+  <section class="span-12">
+    <h2>Today</h2>
+    <div class="kpis" id="kpis"></div>
+    <div class="sep"></div>
+    <div id="per-creator"></div>
+  </section>
+
+  <section class="span-12">
+    <h2>Ready to upload <span class="muted" id="ready-count" style="font-weight:400;text-transform:none;letter-spacing:0"></span></h2>
+    <div id="ready"></div>
+  </section>
+
+  <section class="span-7">
+    <h2>QA status <span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0">· run on demand, ~5–30 s per clip</span></h2>
+    <div id="qa"></div>
+  </section>
+
+  <section class="span-5">
+    <h2>Pipeline health</h2>
+    <div id="health"></div>
+  </section>
+
+  <section class="span-12">
+    <h2>Creators <span class="muted" id="creator-count" style="font-weight:400;text-transform:none;letter-spacing:0"></span></h2>
+    <div id="creators"></div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const badge = (s) => {
+  const n = String(s || "").toLowerCase();
+  const cls = /pass|ok|done|published|rendered|approved|owner_attested|allowed/.test(n) ? "ok"
+    : /fail|error|missing|bad|disabled|rejected/.test(n) ? "bad"
+    : /pend|review|queued|running|wait|warn|stale/.test(n) ? "warn" : "info";
+  return `<span class="badge ${cls}">${esc(s)}</span>`;
+};
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),3000); }
+async function api(path, opts){
+  const r = await fetch("/api/"+path, {headers:{"Content-Type":"application/json"}, ...opts});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+async function copyPath(text){
+  try { await navigator.clipboard.writeText(text); toast("path copied"); }
+  catch { toast("copy blocked — select the path text"); }
+}
+
+function renderBanner(d){
+  const b = $("#rights-banner"), r = d.rights || {};
+  if(!r.notice){ b.hidden = true; return; }
+  b.hidden = false;
+  b.innerHTML = `<b>Permission notice.</b> ${esc(r.notice)}
+    <div class="muted" style="font-size:12px;margin-top:6px">
+      Mode <span class="mono">${esc(r.mode)}</span> · attested by ${esc(r.attested_by || "?")}
+      on <span class="mono">${esc(r.attested_on || "?")}</span>. Keep the signed documents with the
+      uploads; this dashboard records a claim, it does not verify one.</div>`;
+}
+
+function renderToday(d){
+  const t = d.today || {}, goal = t.target || 1, done = t.clips || 0;
+  const pct = Math.min(100, Math.round(done/goal*100));
+  const floor = t.disk_floor_gb ?? 0, free = t.disk_free_gb;
+  const diskWarn = free != null && free < floor;
+  $("#kpis").innerHTML = `
+    <div class="kpi goal"><div class="k">clips finished today</div>
+      <div class="v">${done}<small> / ${goal}</small></div>
+      <div class="bar" style="margin-top:8px"><i style="width:${pct}%"></i></div></div>
+    <div class="kpi"><div class="k">remaining to target</div><div class="v">${Math.max(0, goal-done)}</div></div>
+    <div class="kpi"><div class="k">clips in library</div><div class="v">${(d.clips||[]).length}</div></div>
+    <div class="kpi"><div class="k">disk free</div>
+      <div class="v" style="color:${diskWarn?"var(--bad)":""}">${free ?? "?"}<small> GB</small></div>
+      <div class="muted" style="font-size:11px">floor ${floor} GB${diskWarn?" — below floor, downloads stop":""}</div></div>`;
+  const rows = t.by_creator || [];
+  $("#per-creator").innerHTML = rows.length
+    ? `<div class="table-scroll" role="region" aria-label="Daily clips by creator" tabindex="0"><table><thead><tr><th>Creator (today)</th><th class="num">clips</th><th style="width:55%"></th></tr></thead><tbody>`
+      + rows.map(r => `<tr><td class="mono">${esc(r.creator)}</td><td class="num">${r.count}</td>
+          <td><div class="bar"><i style="width:${Math.min(100, Math.round(r.count/goal*100))}%"></i></div></td></tr>`).join("")
+      + `</tbody></table></div>`
+    : `<p class="empty">No clips finished today yet.</p>`;
+}
+
+function renderReady(d){
+  const rows = (d.clips || []).filter(c => c.yt_exists || c.insta_exists);
+  $("#ready-count").textContent = `· ${rows.length} clip${rows.length===1?"":"s"} with a rendered file`;
+  if(!rows.length){
+    $("#ready").innerHTML = `<p class="empty">Nothing rendered yet. Files land in
+      <span class="mono">youtube/&lt;month&gt;/day-NN/&lt;creator&gt;/videos/</span> and the
+      same path under <span class="mono">insta/</span>.</p>`;
+    return;
+  }
+  // one section per upload day: that folder is what you open when you post
+  const batches = {};
+  for(const c of rows){ (batches[c.batch || "unsorted"] ||= []).push(c); }
+  $("#ready").innerHTML = Object.keys(batches).sort().reverse().map(batch => `
+    <div class="batch">
+      <h3 class="batch-head">${esc(batch)} <span class="muted" style="font-weight:400;font-size:12px">
+        · ${batches[batch].length} clip${batches[batch].length === 1 ? "" : "s"} ·
+        ${esc([...new Set(batches[batch].map(c => c.creator))].join(", "))}</span></h3>
+      <div class="muted" style="font-size:11px;margin:-2px 0 8px">
+        <span class="mono">youtube/${esc(batch)}/</span> &nbsp;·&nbsp;
+        <span class="mono">insta/${esc(batch)}/</span></div>
+    </div>
+    ${batches[batch].map(c => `<div class="clip">
+    ${c.thumb_url ? `<div class="thumb" style="background-image:url('${esc(c.thumb_url)}')"></div>`
+                  : `<div class="thumb">no<br>thumb</div>`}
+    <div style="min-width:0;flex:1">
+      <div style="font-weight:600">${esc(c.title)}</div>
+      <div class="muted" style="font-size:12px">
+        <span class="mono">${esc(c.clip_id)}</span> · ${esc(c.creator)} · ${esc(c.duration_label)} · ${badge(c.status)}
+      </div>
+      <div class="pathline">
+        <button data-reveal="youtube" data-clip="${esc(c.clip_id)}">Open YouTube folder</button>
+        <button data-reveal="insta" data-clip="${esc(c.clip_id)}">Open Instagram folder</button>
+        <span class="muted" style="font-size:11px">${c.yt_exists ? "yt ✓" : "yt ✗"} ${c.insta_exists ? "insta ✓" : "insta ✗"}</span>
+      </div>
+      <div class="pathline"><code title="${esc(c.yt_path)}">${esc(c.yt_path)}</code>
+        <button data-copy="${esc(c.yt_path)}" title="Copy YouTube folder path"
+          aria-label="Copy YouTube folder path for ${esc(c.title || c.clip_id)}">copy</button></div>
+      <div class="pathline"><code title="${esc(c.insta_path)}">${esc(c.insta_path)}</code>
+        <button data-copy="${esc(c.insta_path)}" title="Copy Instagram folder path"
+          aria-label="Copy Instagram folder path for ${esc(c.title || c.clip_id)}">copy</button></div>
+    </div></div>`).join("")}`).join("");
+}
+
+function renderQa(d){
+  const rows = d.clips || [];
+  if(!rows.length){ $("#qa").innerHTML = `<p class="empty">No clips to check yet.</p>`; return; }
+  $("#qa").innerHTML = `<div class="table-scroll" role="region" aria-label="Clip quality checks" tabindex="0"><table><thead><tr><th>Clip</th><th>Verdict</th><th>Failed checks</th><th></th></tr></thead><tbody>`
+    + rows.map(c => {
+      const q = c.qa;
+      const verdict = !q ? `<span class="badge">not run</span>`
+        : badge(q.result) + (q.stale ? ` <span class="badge warn">file changed</span>` : "");
+      const failed = !q ? `<span class="muted">—</span>`
+        : (q.failed.length ? `<span class="err">${esc(q.failed.join(", "))}</span>` : `<span class="muted">none</span>`);
+      return `<tr><td class="mono" style="max-width:230px;overflow:hidden;text-overflow:ellipsis">${esc(c.clip_id)}
+          <div class="muted" style="font-size:11px">${esc(c.creator)}</div></td>
+        <td>${verdict}<div class="muted" style="font-size:11px">${q ? esc(q.at) : ""}</div></td>
+        <td>${failed}</td>
+        <td><button data-qa="${esc(c.clip_id)}" ${c.yt_exists||c.insta_exists?"":"disabled"}>run QA</button></td></tr>`;
+    }).join("") + `</tbody></table></div>`;
+}
+
+function renderHealth(d){
+  const j = d.jobs || {}, c = j.counts || {}, lr = d.last_run;
+  const counts = ["queued","running","failed","done"].map(k =>
+    `<tr><td>${badge(k)}</td><td class="num">${c[k] ?? 0}</td></tr>`).join("");
+  const failed = (j.failed || []).length
+    ? `<div class="sep"></div><div class="table-scroll" role="region" aria-label="Failed pipeline jobs" tabindex="0"><table><thead><tr><th>Failed job</th><th>Target</th><th class="num">tries</th></tr></thead><tbody>`
+      + j.failed.map(f => `<tr><td class="mono">${esc(f.kind)} #${esc(f.id)}</td>
+          <td class="mono">${esc(f.target ?? "")}</td>
+          <td class="num">${esc(f.attempts)}/${esc(f.max_attempts)}</td></tr>
+          <tr><td colspan="3"><div class="err">${esc(f.error || "(no error text recorded)")}</div></td></tr>`).join("")
+      + `</tbody></table></div>`
+    : `<p class="empty">No failed jobs.</p>`;
+  const active = (j.active || []).length
+    ? `<div class="muted" style="font-size:12px;margin-top:8px">in flight: `
+      + j.active.map(a => `${esc(a.kind)}#${esc(a.id)} ${badge(a.status)}`).join(" · ") + `</div>`
+    : "";
+  const last = lr
+    ? `<div class="sep"></div><div style="font-size:12px">
+        <div>Last run log: ${badge(lr.stage)} ${lr.ok === 1 ? badge("ok") : lr.ok === 0 ? badge("failed") : ""}
+          <span class="muted mono">${esc(lr.run_date || "")} ${esc(lr.finished_at || lr.started_at || "")}</span></div>
+        <div class="muted mono" style="margin-top:4px;word-break:break-word">${esc(lr.detail || "")}</div></div>`
+    : `<div class="sep"></div><p class="empty">run_log is empty — no run recorded yet.</p>`;
+  $("#health").innerHTML = `<div class="table-scroll" role="region" aria-label="Pipeline job counts" tabindex="0"><table><tbody>${counts}</tbody></table></div>${active}${failed}${last}`;
+}
+
+function renderCreators(d){
+  const rows = d.creators || [];
+  $("#creator-count").textContent = `· ${rows.length} on the watchlist`;
+  if(!rows.length){ $("#creators").innerHTML = `<p class="empty">creators.yaml not loaded.</p>`; return; }
+  $("#creators").innerHTML = `<div class="table-scroll" role="region" aria-label="Creator permissions and configuration" tabindex="0"><table><thead><tr><th>Creator</th><th>Platform</th><th>Config status</th>
+    <th>Permission</th><th>Why</th></tr></thead><tbody>`
+    + rows.map(r => `<tr>
+        <td><b>${esc(r.name)}</b><div class="muted mono" style="font-size:11px">${esc(r.slug)}</div></td>
+        <td class="muted">${esc(r.platform)}</td>
+        <td>${badge(r.status)}</td>
+        <td>${badge(r.allowed ? r.state : "blocked")}</td>
+        <td class="muted" style="font-size:12px;max-width:640px">${esc(r.reason)}</td></tr>`).join("")
+    + `</tbody></table></div>`;
+}
+
+async function refresh(){
+  try{
+    const d = await api("state");
+    if(d.version !== 2){
+      document.querySelector("main").innerHTML = `<section class="span-12"><h2>Wrong server</h2>
+        <p class="empty">This page needs <span class="mono">scripts/dashboard/server.py</span>.
+        Run <span class="mono">python scripts/dashboard/server.py --open</span> instead of
+        <span class="mono">python -m cg dashboard</span>.</p></section>`;
+      return;
+    }
+    renderBanner(d); renderToday(d); renderReady(d); renderQa(d); renderHealth(d); renderCreators(d);
+    const p = $("#state-pill");
+    p.textContent = d.paused ? "automation paused" : "idle";
+    p.className = "pill " + (d.paused ? "paused" : "live");
+    $("#mode-pill").textContent = (d.rights||{}).mode || "";
+    $("#updated").textContent = "as of " + (d.generated_at || "");
+  }catch(e){
+    $("#state-pill").textContent = "disconnected"; $("#state-pill").className = "pill paused";
+  }
+}
+
+document.addEventListener("click", async (ev) => {
+  const cp = ev.target.closest("button[data-copy]");
+  if(cp){ copyPath(cp.dataset.copy); return; }
+  const rv = ev.target.closest("button[data-reveal]");
+  if(rv){
+    try{ const r = await api("reveal", {method:"POST", body:JSON.stringify({clip_id:rv.dataset.clip, platform:rv.dataset.reveal})});
+      toast(r.ok ? (r.exists ? "Explorer: file selected" : "Explorer: folder opened (no file yet)") : (r.error||"failed"));
+    }catch(e){ toast(e.message); }
+    return;
+  }
+  const qb = ev.target.closest("button[data-qa]");
+  if(qb){
+    qb.disabled = true; const old = qb.textContent; qb.textContent = "running…";
+    try{ const r = await api("qa", {method:"POST", body:JSON.stringify({clip_id:qb.dataset.qa})});
+      toast(r.ok ? `QA ${r.result}${r.failed&&r.failed.length?": "+r.failed.join(", "):""}` : (r.error||"failed"));
+    }catch(e){ toast(e.message); }
+    qb.disabled = false; qb.textContent = old; refresh(); return;
+  }
+});
+
+refresh(); setInterval(refresh, 6000);
+</script>
+</body>
+</html>

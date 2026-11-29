@@ -1,0 +1,75 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Project venv (never commit; recreate with requirements.txt)
+.venv/
+venv/
+
+# Credentials and local environment overrides
+.env
+.env.*
+!.env.example
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.tmp
+
+# Local state, logs, and generated output
+*.log
+logs/*.log
+reports/daily-*.md
+reports/index.csv
+reports/kpis.json
+reports/health.json
+reports/weekly-*.md
+reports/disk-*.md
+
+# Per-machine rights/configuration and operational reports. Keep the example
+# configuration files; never publish the local owner allowlist or its reports.
+projects/clipper/config/*.yaml
+!projects/clipper/config/*.example.yaml
+projects/clipper/config/creators.yaml
+projects/clipper/config/settings.yaml
+projects/clipper/reports/
+
+# Databases
+database/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Machine data: large downloaded media, whisper model cache, render scratch.
+# All re-downloadable or reproducible; never belongs in version control.
+projects/clipper/.keep/
+.keep/
+
+# YouTube / Insta output and downloaded sources (bulk media)
+projects/clipper/youtube/
+projects/clipper/insta/
+projects/clipper/sources/
+projects/clipper/processing/
+projects/clipper/queue/
+projects/clipper/archive/
+
+# Quarantine folders
+quarantine_*/
+
+# dev scratch
+_scratch/
+dev/__pycache__/
