@@ -5,16 +5,9 @@ locally; there is no hosted service, no API key, no subscription.
 
 ## 1. Python environment
 
-Already created in this project:
-
-```
-C:\Projects\Projects\clipper automation\.venv
-```
-
-To rebuild it from scratch:
+Open PowerShell in the root of your clone (the folder with `requirements.txt`). Create the virtual environment there:
 
 ```powershell
-cd "C:\Projects\Projects\clipper automation"
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
@@ -34,8 +27,10 @@ ffprobe -version
 
 ## 3. Initialise
 
+From the clone root, switch to the scripts folder. Keep this PowerShell window open for the remaining commands.
+
 ```powershell
-cd "C:\Projects\Projects\clipper automation\projects\clipper\scripts"
+cd projects\clipper\scripts
 ..\..\..\.venv\Scripts\python.exe -m cg init
 ..\..\..\.venv\Scripts\python.exe -m cg doctor
 ```
@@ -69,9 +64,12 @@ Optional: start the scheduler at logon with
 
 ## 6. Upload
 
-`youtube\videos\` and `insta\videos\` hold the finished files; the matching
-`.txt` in the `metadata\` folder is the copy to paste. Uploading is manual by
-design — the system never touches your accounts.
+From `projects\clipper\scripts`, run
+`..\..\..\.venv\Scripts\python.exe -m cg wheretoday` or double-click
+`open_today.bat`. The command shows the current day’s output locations. Within
+`projects\clipper\youtube` and `projects\clipper\insta`, open the
+`YYYY-MM\day-DD\creator` folder. Upload the MP4 from `videos` and paste
+the matching `.txt` from `metadata`.
 
 ## 7. Where things go wrong
 
