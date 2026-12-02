@@ -69,13 +69,14 @@ and `reports/index.csv`. No `final.mp4`, no timestamps in filenames, no random n
 
 ## 2. Install (one time)
 
+Open PowerShell in the root of your clone (the folder with `requirements.txt`).
+
 ```powershell
-cd "C:\Projects\Projects\clipper automation"
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Requires **FFmpeg + ffprobe on PATH** (already installed here: 8.1.1 full build).
+Requires **FFmpeg + ffprobe on PATH**.
 
 Initialise:
 
