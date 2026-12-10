@@ -31,7 +31,7 @@ jobs:
         run: choco install ffmpeg --yes --no-progress
       - name: Install FFmpeg (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
       - name: Verify media tools
         shell: bash
         run: |
