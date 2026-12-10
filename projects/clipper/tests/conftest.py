@@ -5,8 +5,6 @@ Every test gets a throw-away project root; nothing is written into the real
 """
 from __future__ import annotations
 
-import functools
-import os
 import shutil
 import subprocess
 import sys
@@ -60,30 +58,27 @@ def tmp_root(tmp_path, monkeypatch):
     _reset_module_state()
 
 
-@functools.lru_cache(maxsize=1)
-def _synthetic_source_once() -> str:
-    """Build the 8 s 1280x720 testsrc2 + 440 Hz sine source exactly once."""
-    out_dir = Path(os.environ.get("TEMP", "/tmp")) / "cg_pytest_media"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / "synthetic_source.mp4"
-    if not target.exists():
-        run_ffmpeg([
-            "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=30:duration=8",
-            "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=8",
-            "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-ac", "2", "-ar", "48000", "-shortest",
-            str(target),
-        ])
-    return str(target)
+@pytest.fixture(scope="session")
+def synthetic_source(tmp_path_factory) -> Path:
+    """Build one synthetic source in this test session's temporary folder."""
+    if not (FFMPEG and FFPROBE):
+        pytest.skip("ffmpeg/ffprobe not on PATH")
+    target = tmp_path_factory.mktemp("media fixtures") / "synthetic source.mp4"
+    run_ffmpeg([
+        "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=30:duration=8",
+        "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=8",
+        "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-ac", "2", "-ar", "48000", "-shortest",
+        str(target),
+    ])
+    return target
 
 
 @pytest.fixture
-def synthetic_video(tmp_root) -> Path:
-    """Copy of the synthetic speech-free source video inside the temp root."""
-    if not (FFMPEG and FFPROBE):
-        pytest.skip("ffmpeg/ffprobe not on PATH")
-    dst = tmp_root / "synthetic_source.mp4"
-    shutil.copy2(_synthetic_source_once(), dst)
+def synthetic_video(tmp_root, synthetic_source) -> Path:
+    """Copy the synthetic source into the test's isolated project root."""
+    dst = tmp_root / synthetic_source.name
+    shutil.copy2(synthetic_source, dst)
     return dst
 
 

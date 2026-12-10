@@ -80,11 +80,12 @@ EMPHASIS_COLOUR = r"&H00D6FF&"  # ASS is BGR: gold (#FFD600)
 BG_BLUR_W, BG_BLUR_H = 180, 320  # background is blurred at 1/6 scale (see _blur_pad)
 BG_BLUR_RADIUS = 5
 
-#: Bold fonts that exist on a stock Windows install, best first.
+#: Prefer the original Windows fonts and fall back to DejaVu on Linux.
 FONT_CANDIDATES: tuple[str, ...] = (
     "C:/Windows/Fonts/ariblk.ttf",   # Arial Black
     "C:/Windows/Fonts/arialbd.ttf",  # Arial Bold
     "C:/Windows/Fonts/impact.ttf",   # Impact
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
 )
 
 #: Function words never open a caption card and never get the colour pop.
@@ -644,6 +645,7 @@ def _font_name(font_path: Path) -> str:
         "arialbd": "Arial Bold",
         "impact": "Impact",
         "arial": "Arial",
+        "dejavusans-bold": "DejaVu Sans",
     }.get(name, font_path.stem)
 
 
